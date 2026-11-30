@@ -1807,6 +1807,18 @@
     .presentation::backdrop { background: var(--bg); }
     body.presentation-open { overflow: hidden; }
 
+    .presentation-screen {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      width: 100%;
+      background: inherit;
+    }
+
+    .presentation-screen:fullscreen { height: 100dvh; }
+
     .presentation-bar,
     .presentation-footer {
       display: flex;
@@ -1826,7 +1838,19 @@
       max-width: 540px;
       margin-left: auto;
       min-height: 44px;
+      appearance: none;
+      padding: 10px 44px 10px 14px;
+      border-radius: 8px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23a6b4db' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 16px;
+      font-size: 0.9rem;
+      line-height: 1.4;
     }
+
+    .presentation-bar select:hover { border-color: var(--accent); }
+    .presentation-message { margin: 0; padding: 10px 16px; color: var(--accent-warn); font-size: 0.9rem; }
 
     .presentation button { min-height: 44px; flex-shrink: 0; }
     .presentation button:focus-visible,
@@ -1950,8 +1974,45 @@
     }
 
     .presentation-position { font-family: var(--mono); color: var(--text-muted); white-space: nowrap; }
-    .presentation-hint { margin-right: auto; color: var(--text-muted); font-size: 0.8rem; }
+    .presentation-hint {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-right: auto;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .presentation-shortcut { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+    .presentation-key-label { margin-left: 3px; }
+    .presentation-hint kbd {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 26px;
+      height: 26px;
+      padding: 2px 6px;
+      border: 1px solid var(--border-light);
+      border-bottom-width: 3px;
+      border-radius: 5px;
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1;
+    }
+
     .presentation-lab-link { margin-top: 18px; }
+
+    @media (min-width: 641px) and (max-width: 900px) {
+      .presentation-key-label { display: none; }
+      .presentation-hint { gap: 12px; }
+    }
+
+    @media (forced-colors: active) {
+      .presentation-bar select { appearance: auto; background-image: none; padding-right: 12px; }
+    }
 
     @media (max-width: 640px) {
       button.presentation-launch { width: 100%; }
@@ -2884,6 +2945,7 @@
 </div>
 
 <dialog id="presentation" class="presentation" aria-label="Apresentação sobre o algoritmo A*">
+  <div id="presentationScreen" class="presentation-screen">
   <header class="presentation-bar">
     <strong class="presentation-brand">A* · Apresentação</strong>
     <select id="presentationJump" aria-label="Ir para o slide"></select>
@@ -2892,6 +2954,7 @@
     </button>
     <button id="presentationClose" type="button" aria-label="Fechar apresentação">Sair <span aria-hidden="true">✕</span></button>
   </header>
+  <p id="presentationFullscreenMessage" class="presentation-message" role="status" hidden></p>
   <div id="presentationStage" class="presentation-stage">
     <article id="presentationSlide" class="presentation-slide" aria-roledescription="slide" aria-labelledby="presentationTitle">
       <h2 id="presentationTitle" class="presentation-title" tabindex="-1"></h2>
@@ -2900,10 +2963,15 @@
   </div>
   <footer class="presentation-footer">
     <span id="presentationPosition" class="presentation-position" role="status" aria-live="polite" aria-atomic="true"></span>
-    <span class="presentation-hint">← → navegar · Home / End · Esc sair</span>
+    <div class="presentation-hint" aria-label="Atalhos de teclado">
+      <span class="presentation-shortcut"><kbd aria-label="Seta para a esquerda">←</kbd><kbd aria-label="Seta para a direita">→</kbd><span class="presentation-key-label">Navegar</span></span>
+      <span class="presentation-shortcut"><kbd>Home</kbd><kbd>End</kbd><span class="presentation-key-label">Início / fim</span></span>
+      <span class="presentation-shortcut"><kbd>Esc</kbd><span class="presentation-key-label">Sair</span></span>
+    </div>
     <button id="presentationPrev" type="button" aria-label="Slide anterior">← Anterior</button>
     <button id="presentationNext" type="button" aria-label="Próximo slide">Próximo →</button>
   </footer>
+  </div>
 </dialog>
 
 <script>
@@ -5400,6 +5468,7 @@
    ============================================================================ */
 (() => {
   const dialog = document.getElementById("presentation");
+  const fullscreenTarget = document.getElementById("presentationScreen");
   const launch = document.getElementById("presentationLaunch");
   const jump = document.getElementById("presentationJump");
   const stage = document.getElementById("presentationStage");
@@ -5410,6 +5479,8 @@
   const prev = document.getElementById("presentationPrev");
   const next = document.getElementById("presentationNext");
   const fullscreen = document.getElementById("presentationFullscreen");
+  const fullscreenLabel = fullscreen.querySelector(".presentation-fullscreen-label");
+  const fullscreenMessage = document.getElementById("presentationFullscreenMessage");
   const close = document.getElementById("presentationClose");
   let current = 0;
   let openedFullscreen = false;
@@ -5564,7 +5635,7 @@
   }
 
   async function closePresentation() {
-    if (openedFullscreen && document.fullscreenElement === dialog) {
+    if (openedFullscreen && document.fullscreenElement === fullscreenTarget) {
       await document.exitFullscreen().catch(() => {});
     }
     openedFullscreen = false;
@@ -5573,6 +5644,7 @@
 
   launch.addEventListener("click", () => {
     savedScroll = window.scrollY;
+    fullscreenMessage.hidden = true;
     showSlide(0, false);
     dialog.showModal();
     document.body.classList.add("presentation-open");
@@ -5601,26 +5673,33 @@
     if (target !== undefined) { e.preventDefault(); e.stopPropagation(); showSlide(target); }
   });
 
-  fullscreen.hidden = !document.fullscreenEnabled;
-  fullscreen.addEventListener("click", async () => {
-    try {
-      if (document.fullscreenElement === dialog) {
-        await document.exitFullscreen();
-        openedFullscreen = false;
-      } else {
-        await dialog.requestFullscreen();
-        openedFullscreen = true;
-      }
-    } catch {
-      // O diálogo já ocupa a janela quando a tela cheia não está disponível.
-      fullscreen.hidden = true;
-    }
-  });
-  document.addEventListener("fullscreenchange", () => {
-    const active = document.fullscreenElement === dialog;
+  function syncFullscreenControls() {
+    const active = document.fullscreenElement === fullscreenTarget;
+    openedFullscreen = active;
     fullscreen.setAttribute("aria-pressed", String(active));
     fullscreen.setAttribute("aria-label", active ? "Sair da tela cheia" : "Entrar em tela cheia");
+    fullscreenLabel.textContent = active ? " Sair da tela cheia" : " Tela cheia";
+  }
+
+  fullscreen.hidden = !document.fullscreenEnabled || typeof fullscreenTarget.requestFullscreen !== "function";
+  fullscreen.addEventListener("click", async () => {
+    fullscreen.disabled = true;
+    fullscreenMessage.hidden = true;
+    try {
+      if (document.fullscreenElement === fullscreenTarget) {
+        await document.exitFullscreen();
+      } else {
+        await fullscreenTarget.requestFullscreen();
+      }
+    } catch {
+      fullscreenMessage.textContent = "O navegador não permitiu alterar a tela cheia. Tente novamente.";
+      fullscreenMessage.hidden = false;
+    } finally {
+      fullscreen.disabled = false;
+      syncFullscreenControls();
+    }
   });
+  document.addEventListener("fullscreenchange", syncFullscreenControls);
 })();
 </script>
 </body>
