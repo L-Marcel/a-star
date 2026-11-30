@@ -1510,6 +1510,54 @@
       border-color: #7c8ea8;
     }
 
+    .search-comparison {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 16px;
+      margin: 18px 0;
+    }
+
+    .search-example {
+      margin: 0;
+      container-type: inline-size;
+    }
+
+    .search-example figcaption {
+      margin-bottom: 12px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .search-example figcaption strong {
+      display: block;
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .search-example .grid-board {
+      display: grid;
+      grid-template-columns: repeat(13, minmax(0, 1fr));
+      width: 100%;
+      max-width: 446px;
+      margin: 0 auto;
+      gap: clamp(1px, 0.5cqi, 2px);
+      padding: clamp(3px, 1.4cqi, 6px);
+      pointer-events: none;
+      touch-action: auto;
+    }
+
+    .search-example .cell {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 1;
+      border-radius: clamp(2px, 1cqi, 5px);
+    }
+
+    .search-example .cell-main { font-size: clamp(7px, 2.5cqi, 12.48px); }
+    .search-example .cell-f { font-size: clamp(6px, 2.2cqi, 10.88px); }
+    .search-example .cell-gh { font-size: clamp(5px, 1.7cqi, 8.64px); }
+    .search-example .cell-weight { font-size: clamp(6px, 2.2cqi, 11.2px); }
+
     .cell-main {
       font-size: 0.78rem;
       font-weight: 800;
@@ -1873,6 +1921,32 @@
         O Dijkstra olha apenas para o <em>passado</em> ("quanto já gastei até aqui?"). A busca gulosa olha apenas
         para o <em>futuro</em> ("quanto parece faltar até o destino?"). O <strong>A*</strong> equilibra passado e futuro
         a cada passo.
+      </div>
+
+      <h3>Na prática: o mesmo labirinto, duas buscas</h3>
+      <p>
+        Neste labirinto 13×13, com movimentos em quatro direções e custo 1 por passo, os dois algoritmos
+        encontram um caminho ótimo de <strong>custo 28</strong>, destacado em amarelo.
+        O Dijkstra expande <strong>63 nós</strong>; o A*, com a heurística de Manhattan, expande
+        <strong>31 nós</strong>, evitando explorar boa parte dos becos sem saída.
+      </p>
+      <div class="search-comparison">
+        <figure class="canvas-box search-example">
+          <figcaption id="comparisonDijkstraCaption">
+            <strong>Dijkstra</strong>
+            63 nós expandidos · custo 28
+          </figcaption>
+          <div id="comparisonDijkstra" class="grid-board" role="img" aria-labelledby="comparisonDijkstraCaption"
+            aria-label="Dijkstra: caminho ótimo em amarelo e vários becos explorados em roxo."></div>
+        </figure>
+        <figure class="canvas-box search-example">
+          <figcaption id="comparisonAstarCaption">
+            <strong>A* — Manhattan</strong>
+            31 nós expandidos · custo 28
+          </figcaption>
+          <div id="comparisonAstar" class="grid-board" role="img" aria-labelledby="comparisonAstarCaption"
+            aria-label="A* com Manhattan: o mesmo caminho ótimo em amarelo, com menos becos explorados."></div>
+        </figure>
       </div>
     </section>
 
@@ -4133,41 +4207,39 @@
     return Math.round(val * 10) / 10;
   }
 
-  function heuristic(c, r) {
-    const [ec, er] = gridModel.end;
+  function heuristic(c, r, model = gridModel, mode = algoSel.value, dirMode = dirsSel.value) {
+    const [ec, er] = model.end;
     const dx = Math.abs(c - ec);
     const dy = Math.abs(r - er);
-    const mode = algoSel.value;
     if (mode === "dijkstra") return 0;
     if (mode === "euclidean") return round1(Math.hypot(dx, dy));
     if (mode === "chebyshev") return Math.max(dx, dy);
     if (mode === "octile") return round1(Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy));
     if (mode === "greedy") {
-      return dirsSel.value === "4" ? dx + dy : round1(Math.hypot(dx, dy));
+      return dirMode === "4" ? dx + dy : round1(Math.hypot(dx, dy));
     }
     return dx + dy; // manhattan
   }
 
-  function calcF(g, h) {
-    const mode = algoSel.value;
+  function calcF(g, h, mode = algoSel.value) {
     if (mode === "dijkstra") return round1(g);
     if (mode === "greedy") return round1(h);
     return round1(g + h);
   }
 
-  function getActiveDirs() {
-    if (dirsSel.value === "4") {
+  function getActiveDirs(dirMode = dirsSel.value) {
+    if (dirMode === "4") {
       return [[0, -1, 1], [0, 1, 1], [-1, 0, 1], [1, 0, 1]];
     }
-    const diagMult = dirsSel.value === "8_oct" ? Math.SQRT2 : 1;
+    const diagMult = dirMode === "8_oct" ? Math.SQRT2 : 1;
     return [
       [0, -1, 1], [0, 1, 1], [-1, 0, 1], [1, 0, 1],
       [-1, -1, diagMult], [1, -1, diagMult], [-1, 1, diagMult], [1, 1, diagMult]
     ];
   }
 
-  function stepCostTo(nc, nr, mult = 1) {
-    const cell = gridModel.cells[nr][nc];
+  function stepCostTo(nc, nr, mult = 1, model = gridModel) {
+    const cell = model.cells[nr][nc];
     if (cell.wall) return null;
     return round1(cell.weight * mult);
   }
@@ -4302,17 +4374,14 @@
   }
 
   // Estado por célula no snapshot: 0=nenhum, 1=open, 2=closed, 3=current, 4=path
-  function computeGridHistory() {
-    const n = gridModel.n;
+  function computeGridHistory({ model = gridModel, mode = algoSel.value, dirMode = dirsSel.value, closedOrder = [] } = {}) {
+    const n = model.n;
     const size = n * n;
-    const [sc, sr] = gridModel.start;
-    const [ec, er] = gridModel.end;
+    const [sc, sr] = model.start;
+    const [ec, er] = model.end;
     const startIdx = sr * n + sc;
     const endIdx = er * n + ec;
-    const dirs = getActiveDirs();
-
-    gridHStar = computeGridHStar();
-    gridClosedOrder = [];
+    const dirs = getActiveDirs(dirMode);
 
     const stateBase = new Uint8Array(size);
     const gArr = new Float64Array(size).fill(-1);
@@ -4320,8 +4389,8 @@
     const fArr = new Float64Array(size);
     const parent = new Int32Array(size).fill(-1);
 
-    const h0 = heuristic(sc, sr);
-    const f0 = calcF(0, h0);
+    const h0 = heuristic(sc, sr, model, mode, dirMode);
+    const f0 = calcF(0, h0, mode);
     gArr[startIdx] = 0;
     hArr[startIdx] = h0;
     fArr[startIdx] = f0;
@@ -4373,7 +4442,7 @@
 
       if (stateBase[cur.idx] === 1) openCount--;
       stateBase[cur.idx] = 2;
-      gridClosedOrder.push(cur.idx);
+      closedOrder.push(cur.idx);
       expandedCount++;
 
       if (cur.idx === endIdx) {
@@ -4408,20 +4477,20 @@
         if (nc < 0 || nr < 0 || nc >= n || nr >= n) continue;
 
         // Evita atravessar diagonalmente entre duas paredes adjacentes
-        if (dc !== 0 && dr !== 0 && gridModel.cells[cur.r][nc].wall && gridModel.cells[nr][cur.c].wall) continue;
+        if (dc !== 0 && dr !== 0 && model.cells[cur.r][nc].wall && model.cells[nr][cur.c].wall) continue;
 
         const nIdx = nr * n + nc;
         if (stateBase[nIdx] === 2) continue;
 
-        const stepCost = stepCostTo(nc, nr, mult);
+        const stepCost = stepCostTo(nc, nr, mult, model);
         if (stepCost === null) continue;
 
         const tentG = round1(cur.g + stepCost);
         const prevG = gArr[nIdx];
 
         if (prevG < 0 || tentG < prevG) {
-          const hVal = heuristic(nc, nr);
-          const fVal = calcF(tentG, hVal);
+          const hVal = heuristic(nc, nr, model, mode, dirMode);
+          const fVal = calcF(tentG, hVal, mode);
           if (stateBase[nIdx] === 0) openCount++;
           stateBase[nIdx] = 1;
           gArr[nIdx] = tentG;
@@ -4472,7 +4541,9 @@
 
   function rebuildGridHistory({ resetStep = false } = {}) {
     const wasAtEnd = !resetStep && gridHistory.length > 1 && gridStepIdx === gridHistory.length - 1;
-    gridHistory = computeGridHistory();
+    gridHStar = computeGridHStar();
+    gridClosedOrder = [];
+    gridHistory = computeGridHistory({ closedOrder: gridClosedOrder });
     const maxStep = Math.max(0, gridHistory.length - 1);
     gridStepIdx = resetStep ? 0 : (wasAtEnd ? maxStep : Math.min(gridStepIdx, maxStep));
     syncGridTimelineUI();
@@ -4748,6 +4819,42 @@
   nextBtn.addEventListener("click", () => setGridStep(gridStepIdx + 1));
   progressSlider.addEventListener("input", () => setGridStep(Number(progressSlider.value)));
 
+  // Exemplos fixos da motivação, calculados sem alterar o estado do simulador.
+  function renderSearchComparison() {
+    const model = parseTxtToGrid(GRID_PRESETS.find(p => p.id === "labirinto").txt);
+    const legend = boardEl.closest(".canvas-box").querySelector(".legend");
+    for (const [id, mode] of [["comparisonDijkstra", "dijkstra"], ["comparisonAstar", "manhattan"]]) {
+      const board = document.getElementById(id);
+      const history = computeGridHistory({ model, mode, dirMode: "4" });
+      const snap = history[history.length - 1];
+      const fragment = document.createDocumentFragment();
+      for (let r = 0; r < model.n; r++) {
+        for (let c = 0; c < model.n; c++) {
+          const idx = r * model.n + c;
+          const cell = model.cells[r][c];
+          const div = document.createElement("div");
+          const start = c === model.start[0] && r === model.start[1];
+          const end = c === model.end[0] && r === model.end[1];
+          div.className = `cell ${cell.wall ? "wall" : "empty"}`;
+          const stateClass = ["", "open", "closed", "current", "path"][snap.state[idx]];
+          if (stateClass) div.classList.add(stateClass);
+          if (start || end) {
+            div.classList.add(start ? "start" : "end");
+            div.innerHTML = `<span class="cell-main">${start ? "A" : "B"}</span><span class="cell-gh">g:${snap.gArr[idx]}</span>`;
+          } else if (snap.gArr[idx] >= 0) {
+            div.innerHTML = `<span class="cell-f">${snap.fArr[idx]}</span><span class="cell-gh">${snap.gArr[idx]}+${snap.hArr[idx]}</span>`;
+          } else if (!cell.wall) {
+            div.innerHTML = `<span class="cell-weight">${cell.weight}</span>`;
+          }
+          fragment.appendChild(div);
+        }
+      }
+      board.replaceChildren(fragment);
+      board.after(legend.cloneNode(true));
+    }
+  }
+
+  renderSearchComparison();
   renderGridMeta();
   loadPresetById(GRID_PRESETS[0].id);
 })();
