@@ -1773,6 +1773,206 @@
         padding: 3px 7px;
       }
     }
+    /* Apresentação independente da navegação e dos simuladores da página. */
+    button.presentation-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      margin-top: 20px;
+      padding: 10px 18px;
+      white-space: normal;
+    }
+
+    .presentation-launch svg { flex-shrink: 0; }
+
+    .presentation {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      color: var(--text);
+      background: radial-gradient(ellipse at top right, #1b2850, var(--bg) 65%);
+      overflow: hidden;
+    }
+
+    .presentation[open] { display: flex; flex-direction: column; }
+    .presentation::backdrop { background: var(--bg); }
+    body.presentation-open { overflow: hidden; }
+
+    .presentation-bar,
+    .presentation-footer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      padding: 12px max(16px, env(safe-area-inset-left));
+      background: rgba(11, 16, 32, 0.94);
+    }
+
+    .presentation-bar { border-bottom: 1px solid var(--border); }
+    .presentation-brand { color: var(--accent); white-space: nowrap; }
+    .presentation-bar select {
+      flex: 1;
+      width: 0;
+      min-width: 0;
+      max-width: 540px;
+      margin-left: auto;
+      min-height: 44px;
+    }
+
+    .presentation button { min-height: 44px; flex-shrink: 0; }
+    .presentation button:focus-visible,
+    .presentation select:focus-visible,
+    button.presentation-launch:focus-visible {
+      outline: 3px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .presentation-stage {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: clamp(20px, 2vw, 32px);
+      scrollbar-gutter: stable;
+    }
+
+    .presentation-slide {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      width: 100%;
+      max-width: 1200px;
+      min-height: 100%;
+      margin: 0 auto;
+    }
+
+    .presentation-title {
+      margin: 0 0 24px;
+      font-size: clamp(1.65rem, 3.2vw, 3rem);
+      line-height: 1.15;
+      text-wrap: balance;
+      overflow-wrap: anywhere;
+      outline: none;
+    }
+
+    .presentation-content {
+      font-size: clamp(1rem, 1.6vw, 1.35rem);
+      line-height: 1.5;
+      min-width: 0;
+    }
+
+    .presentation-content > :first-child { margin-top: 0; }
+    .presentation-content > :last-child { margin-bottom: 0; }
+    .presentation-content p { font-size: inherit !important; }
+    .presentation-content .card h4 { font-size: 1.05em; }
+    .presentation-content th,
+    .presentation-content td { font-size: 0.85em; }
+    .presentation-content .formula-box { font-size: 1.15em; }
+    .presentation-content pre { font-size: clamp(0.8rem, 1.5vw, 1.2rem); }
+    .presentation-content .mini-diagram { width: 100%; max-width: none; margin-inline: 0; }
+    .presentation-content .mini-diagram svg { max-height: 32dvh; }
+    .presentation-content .graph-svg {
+      width: 100%;
+      height: min(45dvh, 440px);
+      cursor: default;
+      pointer-events: none;
+      touch-action: auto;
+    }
+
+    .presentation-slide--cover .presentation-title { font-size: clamp(3rem, 8vw, 7rem); }
+    .presentation-slide--cover .hero-subtitle { font-size: clamp(1.4rem, 3vw, 2.3rem); }
+    .presentation-slide--cover .hero-formula { margin: 12px 0; font-size: 1.15em; }
+    .presentation-slide--cover .hero-authors { font-size: 1rem; }
+    .presentation-slide--comparison .search-comparison { margin: 0; }
+    .presentation .grid-board { container-type: inline-size; }
+    .presentation-slide--comparison .grid-board { max-width: min(100%, max(240px, calc(100dvh - 352px))); }
+    .presentation-shared-legend { display: none; }
+    .presentation-slide--graph .presentation-content,
+    .presentation-slide--grid .presentation-content {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      align-items: start;
+      gap: 28px;
+    }
+
+    .presentation-lab-copy {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .presentation-lab-copy > p,
+    .presentation-lab-copy .presentation-lab-link { margin: 0; }
+    .presentation-lab-preview { min-width: 0; margin: 0; }
+    .presentation-lab-preview > .legend { margin-top: 12px; }
+    .presentation-grid-stage {
+      display: grid;
+      place-items: center;
+      padding: 8px;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.16) 1.2px, transparent 1.2px);
+      background-size: 28px 28px;
+    }
+
+    .presentation-grid-preview figcaption {
+      margin: 10px 0 0;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    .presentation-slide--grid .grid-board {
+      max-width: min(100%, max(240px, calc(100dvh - 400px)));
+      grid-template-columns: repeat(var(--slide-grid-columns), minmax(0, 1fr)) !important;
+    }
+
+    @media (min-width: 801px) {
+      .presentation-slide--comparison .presentation-title { margin-bottom: 16px; }
+      .presentation-slide--comparison .search-example { padding: 0; border: 0; background: none; }
+      .presentation-slide--comparison .search-example figcaption { margin-bottom: 8px; }
+      .presentation-slide--comparison .search-example > .legend { display: none; }
+      .presentation-slide--comparison .presentation-shared-legend { display: flex; }
+    }
+
+    .presentation-footer {
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    .presentation-position { font-family: var(--mono); color: var(--text-muted); white-space: nowrap; }
+    .presentation-hint { margin-right: auto; color: var(--text-muted); font-size: 0.8rem; }
+    .presentation-lab-link { margin-top: 18px; }
+
+    @media (max-width: 640px) {
+      button.presentation-launch { width: 100%; }
+      .presentation-bar { flex-wrap: wrap; gap: 8px; }
+      .presentation-brand { margin-right: auto; }
+      .presentation-bar select { order: 1; flex-basis: 100%; max-width: none; }
+      .presentation-fullscreen-label,
+      .presentation-hint { display: none; }
+      .presentation-stage { padding: 24px 16px; }
+      .presentation-title { margin-bottom: 20px; }
+      .presentation-footer { gap: 8px; }
+      .presentation-footer button { padding-inline: 12px; }
+      .presentation-position { font-size: 0.82rem; }
+      .presentation-slide--comparison .grid-board { max-width: 100%; }
+      .presentation-content .grid-2,
+      .presentation-content .grid-3 { grid-template-columns: 1fr; }
+      .presentation-slide--graph .presentation-content,
+      .presentation-slide--grid .presentation-content { display: block; }
+      .presentation-lab-copy { margin-bottom: 24px; }
+      .presentation-slide--grid .grid-board { max-width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -1841,6 +2041,10 @@
         <span class="hero-author-sep" aria-hidden="true">•</span>
         <span class="hero-author">Filipe Campos</span>
       </div>
+      <button id="presentationLaunch" class="presentation-launch" type="button" aria-haspopup="dialog" aria-controls="presentation">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-5 0 5-3 5 3"/><path d="m10 7 5 3-5 3Z" fill="currentColor" stroke="none"/></svg>
+        Iniciar apresentação em slides
+      </button>
     </header>
 
     <div class="section-divider" role="separator" aria-label="Fundamentos">Fundamentos</div>
@@ -2678,6 +2882,29 @@
     </section>
   </main>
 </div>
+
+<dialog id="presentation" class="presentation" aria-label="Apresentação sobre o algoritmo A*">
+  <header class="presentation-bar">
+    <strong class="presentation-brand">A* · Apresentação</strong>
+    <select id="presentationJump" aria-label="Ir para o slide"></select>
+    <button id="presentationFullscreen" type="button" aria-label="Entrar em tela cheia" aria-pressed="false" hidden>
+      <span aria-hidden="true">⛶</span><span class="presentation-fullscreen-label"> Tela cheia</span>
+    </button>
+    <button id="presentationClose" type="button" aria-label="Fechar apresentação">Sair <span aria-hidden="true">✕</span></button>
+  </header>
+  <div id="presentationStage" class="presentation-stage">
+    <article id="presentationSlide" class="presentation-slide" aria-roledescription="slide" aria-labelledby="presentationTitle">
+      <h2 id="presentationTitle" class="presentation-title" tabindex="-1"></h2>
+      <div id="presentationContent" class="presentation-content"></div>
+    </article>
+  </div>
+  <footer class="presentation-footer">
+    <span id="presentationPosition" class="presentation-position" role="status" aria-live="polite" aria-atomic="true"></span>
+    <span class="presentation-hint">← → navegar · Home / End · Esc sair</span>
+    <button id="presentationPrev" type="button" aria-label="Slide anterior">← Anterior</button>
+    <button id="presentationNext" type="button" aria-label="Próximo slide">Próximo →</button>
+  </footer>
+</dialog>
 
 <script>
 /* ============================================================================
@@ -5166,6 +5393,234 @@
   if (initialId && sectionControls.has(initialId)) {
     setTimeout(() => navigateToSection(initialId, { pushHash: false, instant: true }), 40);
   }
+})();
+
+/* ============================================================================
+   4. APRESENTAÇÃO — CÓPIAS DO CONTEÚDO, SEM MUDAR A PÁGINA ORIGINAL
+   ============================================================================ */
+(() => {
+  const dialog = document.getElementById("presentation");
+  const launch = document.getElementById("presentationLaunch");
+  const jump = document.getElementById("presentationJump");
+  const stage = document.getElementById("presentationStage");
+  const slideEl = document.getElementById("presentationSlide");
+  const title = document.getElementById("presentationTitle");
+  const content = document.getElementById("presentationContent");
+  const position = document.getElementById("presentationPosition");
+  const prev = document.getElementById("presentationPrev");
+  const next = document.getElementById("presentationNext");
+  const fullscreen = document.getElementById("presentationFullscreen");
+  const close = document.getElementById("presentationClose");
+  let current = 0;
+  let openedFullscreen = false;
+  let savedScroll = 0;
+
+  // Os seletores preservam os textos, fórmulas e ilustrações do próprio site.
+  const slides = [
+    { title: "Algoritmo A*", source: ".hero", selectors: [".hero-subtitle", ":scope > p", ".hero-formula", ".hero-authors"], layout: "cover" },
+    { title: "Visão geral e motivação", source: "#visao-geral .sec-body", selectors: [":scope > p:nth-of-type(1)", ":scope > p:nth-of-type(2)", ":scope > .callout"] },
+    { title: "Critérios de escolha de cada busca", source: "#visao-geral .sec-body", selectors: [":scope > .table-wrap"] },
+    { title: "Dijkstra e A*: o mesmo labirinto", source: "#visao-geral .sec-body", selectors: [".search-comparison"], layout: "comparison" },
+    { title: "Equação fundamental", source: "#equacao .sec-body", selectors: [".formula-banner", ".grid-3"] },
+    { title: "Um exemplo e dois casos extremos", source: "#equacao .sec-body", selectors: [".callout", ":scope > p", ":scope > ul"] },
+    { title: "Como a busca organiza os nós", source: "#funcionamento .sec-body", selectors: [":scope > p", ".grid-3"] },
+    { title: "Passo a passo da busca", source: "#funcionamento .sec-body", selectors: [":scope > ol", ".callout"] },
+    { title: "Admissibilidade", source: "#admissibilidade .sec-body", selectors: [":scope > p:nth-of-type(1)", ".formula-row", ":scope > p:nth-of-type(2)"] },
+    { title: "Quando a heurística superestima", source: "#admissibilidade .sec-body", selectors: [".mini-diagram"] },
+    { title: "Por que a admissibilidade garante o ótimo?", source: "#admissibilidade .sec-body", selectors: [":scope > ol", ".formula-chain", ":scope > p:last-of-type"] },
+    { title: "Dominância entre heurísticas", source: "#admissibilidade .sec-body", selectors: [".callout"] },
+    { title: "Consistência", source: "#consistencia .sec-body", selectors: [":scope > p", ".formula-row", ".mini-diagram"] },
+    { title: "Consistência na execução", source: "#consistencia .sec-body", selectors: [".grid-2"] },
+    { title: "Funções heurísticas", source: "#heuristicas .sec-body", selectors: [":scope > p", ".table-wrap"] },
+    { title: "Pesos e admissibilidade", source: "#heuristicas .sec-body", selectors: [".callout"] },
+    { title: "Complexidade de tempo e espaço", source: "#complexidade .sec-body", selectors: [".grid-2"] },
+    { title: "Variações para cenários reais", source: "#complexidade .sec-body", selectors: [".table-wrap"] },
+    { title: "Pseudocódigo: preparação", source: "#pseudocodigo .sec-body", codeBlock: 0 },
+    { title: "Pseudocódigo: seleção e parada", source: "#pseudocodigo .sec-body", codeBlock: 1 },
+    { title: "Pseudocódigo: relaxamento dos vizinhos", source: "#pseudocodigo .sec-body", codeBlock: 2 },
+    { title: "Detalhes de implementação", source: "#pseudocodigo .sec-body", selectors: [".callout"] },
+    { title: "Laboratório de grafos ponderados", source: "#simulador-grafo .sec-body", selectors: [":scope > p", ".graph-svg", ".legend"], layout: "graph", lab: "simulador-grafo" },
+    { title: "Laboratório de grafos em grade", source: "#simulador-grade .sec-body", selectors: [":scope > p"], layout: "grid", lab: "simulador-grade" }
+  ];
+
+  slides.forEach((slide, i) => {
+    const option = document.createElement("option");
+    option.value = String(i);
+    option.textContent = `${i + 1}. ${slide.title}`;
+    jump.appendChild(option);
+  });
+
+  function copyNode(original, prefix) {
+    const copy = original.cloneNode(true);
+    const elements = [copy, ...copy.querySelectorAll("*")];
+    const ids = new Map();
+    for (const el of elements) {
+      if (el.id) {
+        ids.set(el.id, `${prefix}-${el.id}`);
+        el.id = ids.get(el.id);
+      }
+      el.removeAttribute("tabindex");
+    }
+    // Mantém referências internas de SVG e rótulos sem duplicar IDs da página.
+    for (const el of elements) {
+      for (const attr of [...el.attributes]) {
+        let value = attr.value.replace(/url\(#([^)]+)\)/g, (match, id) => ids.has(id) ? `url(#${ids.get(id)})` : match);
+        if (["aria-labelledby", "aria-describedby"].includes(attr.name)) {
+          value = value.split(/\s+/).map(id => ids.get(id) || id).join(" ");
+        }
+        if (["href", "xlink:href"].includes(attr.name) && value.startsWith("#") && ids.has(value.slice(1))) {
+          value = `#${ids.get(value.slice(1))}`;
+        }
+        if (value !== attr.value) el.setAttribute(attr.name, value);
+      }
+    }
+    if (copy.classList.contains("graph-svg")) {
+      copy.setAttribute("role", "img");
+      copy.setAttribute("aria-label", "Grafo ponderado no estado atual do laboratório");
+    }
+    return copy;
+  }
+
+  function showSlide(index, focus = true) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    const slide = slides[current];
+    const source = document.querySelector(slide.source);
+    const fragment = document.createDocumentFragment();
+    title.textContent = slide.title;
+    slideEl.className = `presentation-slide${slide.layout ? ` presentation-slide--${slide.layout}` : ""}`;
+
+    if (slide.codeBlock !== undefined) {
+      const lines = source.querySelector("pre").innerHTML.split("\n");
+      const boundaries = lines.reduce((found, line, i) => {
+        if (/\/\/ [123]\./.test(line)) found.push(i);
+        return found;
+      }, []);
+      const pre = document.createElement("pre");
+      const start = slide.codeBlock === 0 ? 0 : boundaries[slide.codeBlock];
+      pre.innerHTML = lines.slice(start, boundaries[slide.codeBlock + 1]).join("\n");
+      fragment.appendChild(pre);
+    } else {
+      for (const selector of slide.selectors) {
+        for (const original of source.querySelectorAll(selector)) {
+          fragment.appendChild(copyNode(original, `slide-${current}`));
+        }
+      }
+    }
+
+    if (slide.layout === "comparison") {
+      const legend = fragment.querySelector(".legend").cloneNode(true);
+      legend.classList.add("presentation-shared-legend");
+      fragment.appendChild(legend);
+    }
+
+    if (slide.layout === "graph") {
+      const figure = document.createElement("figure");
+      figure.className = "presentation-lab-preview";
+      figure.append(fragment.querySelector(".graph-svg"), fragment.querySelector(".legend"));
+      fragment.appendChild(figure);
+    }
+
+    if (slide.layout === "grid") {
+      const figure = document.createElement("figure");
+      figure.className = "presentation-lab-preview presentation-grid-preview search-example";
+      const caption = document.createElement("figcaption");
+      caption.textContent = `${document.getElementById("gridPreset").selectedOptions[0].textContent} · ${document.getElementById("gridAlgo").selectedOptions[0].textContent}`;
+      const board = copyNode(document.getElementById("gridBoard"), `slide-${current}`);
+      board.style.setProperty("--slide-grid-columns", Math.sqrt(board.children.length));
+      board.setAttribute("role", "img");
+      board.setAttribute("aria-label", "Mapa no estado atual do laboratório de grades");
+      for (const cell of board.children) { cell.style.removeProperty("width"); cell.style.removeProperty("height"); }
+      const gridStage = document.createElement("div");
+      gridStage.className = "presentation-grid-stage";
+      gridStage.appendChild(board);
+      figure.append(gridStage, caption, copyNode(source.querySelector(".legend"), `slide-${current}`));
+      fragment.appendChild(figure);
+    }
+
+    if (slide.lab) {
+      const copy = document.createElement("div");
+      copy.className = "presentation-lab-copy";
+      copy.appendChild(fragment.querySelector("p"));
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "presentation-lab-link";
+      button.textContent = "Abrir este laboratório no site ↗";
+      button.addEventListener("click", async () => {
+        await closePresentation();
+        document.querySelector(`#sidebar nav a[href="#${slide.lab}"]`).click();
+      });
+      copy.appendChild(button);
+      fragment.prepend(copy);
+    }
+
+    content.replaceChildren(fragment);
+    position.textContent = `${current + 1} / ${slides.length}`;
+    jump.value = String(current);
+    prev.disabled = current === 0;
+    next.disabled = current === slides.length - 1;
+    stage.scrollTop = 0;
+    stage.scrollLeft = 0;
+    if (focus) title.focus({ preventScroll: true });
+  }
+
+  async function closePresentation() {
+    if (openedFullscreen && document.fullscreenElement === dialog) {
+      await document.exitFullscreen().catch(() => {});
+    }
+    openedFullscreen = false;
+    dialog.close();
+  }
+
+  launch.addEventListener("click", () => {
+    savedScroll = window.scrollY;
+    showSlide(0, false);
+    dialog.showModal();
+    document.body.classList.add("presentation-open");
+    title.focus({ preventScroll: true });
+  });
+  close.addEventListener("click", closePresentation);
+  dialog.addEventListener("cancel", (e) => { e.preventDefault(); closePresentation(); });
+  dialog.addEventListener("close", () => {
+    document.body.classList.remove("presentation-open");
+    window.scrollTo({ top: savedScroll, behavior: "instant" });
+    launch.focus({ preventScroll: true });
+  });
+  prev.addEventListener("click", () => showSlide(current - 1));
+  next.addEventListener("click", () => showSlide(current + 1));
+  jump.addEventListener("change", () => showSlide(Number(jump.value)));
+
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { e.stopPropagation(); return; }
+    if (e.target.closest("select, input, textarea, [contenteditable]")) return;
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    let target;
+    if (["ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !e.target.closest("button"))) target = current + 1;
+    if (["ArrowLeft", "PageUp"].includes(e.key)) target = current - 1;
+    if (e.key === "Home") target = 0;
+    if (e.key === "End") target = slides.length - 1;
+    if (target !== undefined) { e.preventDefault(); e.stopPropagation(); showSlide(target); }
+  });
+
+  fullscreen.hidden = !document.fullscreenEnabled;
+  fullscreen.addEventListener("click", async () => {
+    try {
+      if (document.fullscreenElement === dialog) {
+        await document.exitFullscreen();
+        openedFullscreen = false;
+      } else {
+        await dialog.requestFullscreen();
+        openedFullscreen = true;
+      }
+    } catch {
+      // O diálogo já ocupa a janela quando a tela cheia não está disponível.
+      fullscreen.hidden = true;
+    }
+  });
+  document.addEventListener("fullscreenchange", () => {
+    const active = document.fullscreenElement === dialog;
+    fullscreen.setAttribute("aria-pressed", String(active));
+    fullscreen.setAttribute("aria-label", active ? "Sair da tela cheia" : "Entrar em tela cheia");
+  });
 })();
 </script>
 </body>
