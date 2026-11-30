@@ -1918,7 +1918,10 @@
     .presentation-slide--cover .hero-authors { font-size: 1rem; }
     .presentation-slide--comparison .search-comparison { margin: 0; }
     .presentation .grid-board { container-type: inline-size; }
-    .presentation-slide--comparison .grid-board { max-width: min(100%, max(240px, calc(100dvh - 352px))); }
+    .presentation-slide--comparison .grid-board {
+      max-width: min(100%, max(240px, calc(100dvh - 352px)));
+      margin-inline: 0;
+    }
     .presentation-shared-legend { display: none; }
     .presentation-slide--graph .presentation-content,
     .presentation-slide--grid .presentation-content {
